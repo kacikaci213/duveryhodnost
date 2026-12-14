@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Komu věřit? – náročná úloha</title>
+<style>
+:root{--bg:#f0f2f5;--card:#fff;--tx:#1b1f24;--mut:#667;--ac:#2563eb;--bd:#dde1e6;--bad:#c62828;--ok:#2e7d32;--wa:#b26a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1c2128;--tx:#e8eaed;--mut:#9aa4b0;--ac:#5b8def;--bd:#2f3640;--bad:#ef6b6b;--ok:#5fc46a;--wa:#f0a74a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;text-align:left;color:var(--tx);font:inherit;cursor:pointer}
+.tile b{display:block;font-size:.95rem;line-height:1.25}
+.tile small{color:var(--mut)}
+.tile .e{font-size:1.5rem;display:block}
+.tile.d{border-color:var(--ok)}
+.msg{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
+.meta{font-size:.8rem;color:var(--mut);margin-bottom:6px}
+.tx{white-space:pre-line;overflow-wrap:anywhere}
+.hs{cursor:pointer;border-radius:3px}
+.on{outline:2px solid var(--ac);outline-offset:1px}
+.ok{background:rgba(46,125,50,.28);outline:2px solid var(--ok)}
+.miss{background:rgba(178,106,0,.28);outline:2px dashed var(--wa)}
+.bad{background:rgba(198,40,40,.25);outline:2px solid var(--bad)}
+.tip{font-size:.88rem;color:var(--mut)}
+.btn{display:block;width:100%;margin-top:10px;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:12px}
+.card h2{font-size:1.05rem;margin:0 0 8px}
+.card li{margin-bottom:8px;font-size:.92rem}
+.card ul{margin:0;padding-left:20px;list-style:none}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin-bottom:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+
+.lvl{font-size:.78rem;color:var(--wa);font-weight:700;letter-spacing:.6px;margin-bottom:2px}
+.two{display:flex;gap:10px;margin-top:12px}.two .btn{margin:0}
+.rd{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)!important}
+.gr{background:var(--ok)!important;color:#fff!important;border-color:var(--ok)!important}
+.hd{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem;margin-bottom:6px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:8px}
+.rok{border-color:var(--ok)}.rbad{border-color:var(--bad)}
+.no{font-weight:700;color:var(--mut)}.tt{flex:1;font-size:.93rem}
+.ar button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:6px;padding:4px 10px;cursor:pointer}
+.rv{padding-left:20px;margin:0}.rv li{margin-bottom:8px;font-size:.92rem}ul.rv{list-style:none;padding-left:0}
+.opt{text-align:left}
+</style>
+</head>
+<body>
+<main><div class="lvl">★★ Střední · řazení</div><h1>📚 Komu věřit?</h1><p class="sub">Vše je vymyšlené, nic se neodesílá.</p><div id="app"></div></main>
+<script>
+const D={"intro":"Čteš tvrzení „Nabíjení telefonu přes noc ničí baterii.“ Seřaď zdroje od nejdůvěryhodnějšího po nejméně důvěryhodný.","q":"Od nejvíce po nejméně důvěryhodný zdroj:","items":[{"t":"Nezávislé měření v odborném časopise s popsanou metodikou","w":"Ověřitelné, recenzované a s postupem, který lze zopakovat."},{"t":"Technická dokumentace výrobce baterií","w":"Odborná, ale výrobce může mít vlastní zájem."},{"t":"Zpravodajský článek bez autora, ale s odkazy na zdroje","w":"Dá se ověřit, ale chybí autor."},{"t":"Příspěvek influencera, který prodává „zázračnou nabíječku“","w":"Střet zájmů: vydělává na tom, abys věřil/a."},{"t":"Anonymní komentář: „Můj strejda to zkusil.“","w":"Jedna nedoložená zkušenost bez zdroje."}]};
+const $=id=>document.getElementById(id),app=$("app");
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const grade=p=>p>=.9?"⭐⭐⭐ Mistr":p>=.7?"⭐⭐ Zdatný/á":p>=.4?"⭐ Začátečník":"Zkus to znovu";
+function gate(run){app.innerHTML=`<div class="card"><h2>Zadání</h2><p>${D.intro}</p><button class="btn p" id="go" type="button">Začít</button></div>`;window.__go=run}
+document.addEventListener("click",e=>{if(e.target.id==="go")window.__go()});
+
+const n=D.items.length;let ord,ck;
+function shuf(){let a=D.items.map((_,i)=>i),s=7;do{for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}}while(a.every((v,i)=>v===i));return a}
+function run(){ord=shuf();ck=false;render()}
+function render(){
+ let h=`<div class="card"><h2>${esc(D.q)}</h2></div>`+ord.map((k,p)=>{const it=D.items[k];const st=ck?(k===p?" rok":" rbad"):"";return `<div class="row${st}"><span class="no">${p+1}</span><span class="tt">${esc(it.t)}</span>${ck?"":`<span class="ar"><button data-u="${p}" type="button"${p==0?" disabled":""}>↑</button> <button data-d="${p}" type="button"${p==n-1?" disabled":""}>↓</button></span>`}</div>`}).join("");
+ if(!ck)h+=`<button class="btn p" id="chk" type="button">Zkontrolovat pořadí</button>`;
+ else{const s=ord.filter((k,p)=>k===p).length;h+=`<div class="card"><h2>${grade(s/n)}</h2><p>Na správném místě: <b>${s} z ${n}</b></p></div><div class="card"><h2>Správné pořadí</h2><ol class="rv">${D.items.map(it=>`<li><b>${esc(it.t)}</b><br>${esc(it.w)}</li>`).join("")}</ol></div><button class="btn p" id="again" type="button">Zkusit znovu</button>`}
+ app.innerHTML=h;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||$("go"))return;
+ if(b.id==="chk"){ck=true;render();window.scrollTo(0,0)}
+ else if(b.id==="again"){run();window.scrollTo(0,0)}
+ else if(b.dataset.u!==undefined&&!ck){const p=+b.dataset.u;[ord[p-1],ord[p]]=[ord[p],ord[p-1]];render()}
+ else if(b.dataset.d!==undefined&&!ck){const p=+b.dataset.d;[ord[p+1],ord[p]]=[ord[p],ord[p+1]];render()}});
+gate(run);
+
+</script>
+</body>
+</html>
